@@ -1,0 +1,44 @@
+
+name: Gerar APK IPTV BATISTA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, principal]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar arquivos
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+          unzip -o iptv_batista_starter.zip -d .
+
+      - name: Instalar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Preparar Android
+        working-directory: iptv_batista/flutter_app
+        run: flutter create --platforms=android --org com.iptvbatista .
+
+      - name: Instalar dependências
+        working-directory: iptv_batista/flutter_app
+        run: flutter pub get
+
+      - name: Gerar APK
+        working-directory: iptv_batista/flutter_app
+        run: flutter build apk --release
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: IPTV-BATISTA-APK
+          path: iptv_batista/flutter_app/build/app/outputs/flutter-apk/app-release.apk
